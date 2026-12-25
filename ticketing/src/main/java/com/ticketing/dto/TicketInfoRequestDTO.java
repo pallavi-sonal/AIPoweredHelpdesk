@@ -1,48 +1,26 @@
 package com.ticketing.dto;
 
-public class TicketInfoRequestDTO {
-    private String ticketId;
-    private String ticketSummary;
-    private String ticketDescription;
-    private String ticketStatus;
-    private enum Status {
-        NEW,
-        ASSIGNED,
-        IN_PROGRESS,
-        RESOLVED,
-        VERIFIED,
-        CLOSED
-    }
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
-    public String getTicketId() {
-        return ticketId;
-    }
+enum Status {
+    NEW,
+    ASSIGNED,
+    IN_PROGRESS,
+    RESOLVED,
+    VERIFIED,
+    CLOSED
+}
 
-    public String getTicketSummary() {
-        return ticketSummary;
-    }
+public record TicketInfoRequestDTO (
+        @Valid @NotNull
+        String ticketId,
+        String ticketSummary,
+        String ticketDescription,
+        String ticketStatus
+    ){
 
-    public String getTicketDescription() {
-        return ticketDescription;
-    }
-
-    public String getTicketStatus() {
-        return ticketStatus;
-    }
-
-    public void  setTicketStatus(String ticketStatus) {
-        this.ticketStatus = Status.valueOf(ticketStatus.toUpperCase()).toString();
-    }
-
-    public void setTicketId(String ticketId) {
-        this.ticketId = ticketId;
-    }
-
-    public void setTicketSummary(String ticketSummary) {
-        this.ticketSummary = ticketSummary;
-    }
-
-    public void setTicketDescription(String ticketDescription) {
-        this.ticketDescription = ticketDescription;
+    public TicketInfoRequestDTO {
+        ticketStatus = Status.valueOf(ticketStatus.toUpperCase()).toString();
     }
 }
