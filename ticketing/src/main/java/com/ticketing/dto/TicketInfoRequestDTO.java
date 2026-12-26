@@ -1,6 +1,8 @@
 package com.ticketing.dto;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 enum Status {
@@ -15,8 +17,14 @@ enum Status {
 public record TicketInfoRequestDTO (
         @Valid @NotNull
         String ticketId,
+
+        @NotBlank
         String ticketSummary,
+
+        @NotBlank
         String ticketDescription,
+
+        @NotBlank
         String ticketStatus
     ){
 

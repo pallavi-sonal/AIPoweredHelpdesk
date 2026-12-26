@@ -4,13 +4,13 @@ public class Ticket {
     private String ticketId;
     private String ticketSummary;
     private String ticketDescription;
-    private enum ticketStatus {
-        NEW,
-        ASSIGNED,
-        IN_PROGRESS,
-        RESOLVED,
-        VERIFIED,
-        CLOSED
+    private String ticketStatus;
+
+    public Ticket(String ticketId, String ticketSummary, String ticketDescription, String ticketStatus) {
+        this.ticketId = ticketId;
+        this.ticketSummary = ticketSummary;
+        this.ticketDescription = ticketDescription;
+        this.ticketStatus = ticketStatus;
     }
 
     public String getTicketId() {
@@ -35,5 +35,13 @@ public class Ticket {
 
     public void setTicketDescription(String ticketDescription) {
         this.ticketDescription = ticketDescription;
+    }
+
+    public String getTicketStatus() {
+        return ticketStatus;
+    }
+
+    public void setTicketStatus(String ticketStatus) {
+        this.ticketStatus = ticketStatus;
     }
 }

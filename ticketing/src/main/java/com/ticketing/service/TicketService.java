@@ -2,6 +2,9 @@ package com.ticketing.service;
 
 import com.ticketing.dto.TicketInfoRequestDTO;
 import com.ticketing.dto.TicketInfoResponseDTO;
+import com.ticketing.entity.Ticket;
+import com.ticketing.repository.TicketRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -10,67 +13,55 @@ import java.util.List;
 @Service
 public class TicketService {
 
-    List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
-    public int counter = 1000;
-
-    public TicketService(){
-        addTickets();
-    }
-
-    public void addTickets() {
-        TicketInfoResponseDTO  ticketOne = new TicketInfoResponseDTO(String.valueOf(counter++),
-                "Cancel button on main screen not " +
-                        "performing any action", "SDS Home Page : Step 1. Enter the userid and password\n" +
-                " Step2: Click on " + "Reports and fill the input criteria \n Step 3: Click Cancel \n Step4: Expected" +
-                " to go back to home screen but remain on Reports screen" , "NEW");
-        this.ticketInfoResponseDTOList.add(ticketOne);
-        TicketInfoResponseDTO  ticketTwo = new TicketInfoResponseDTO(String.valueOf(counter++),
-                "Standard Transaction report not getting generated" ,
-                """
-                        Step 1: Login with userid and password
-                        Step 2: From Main Menu Click Reports -> Standard Transaction Report
-                        Step 3: Enter the filter criteria
-                        Step 4: Click on Submit
-                        Expected Result : The Report should be generated
-                        Actual Result: Nothing happens.
-                        """,
-                "NEW"
-        );
-        this.ticketInfoResponseDTOList.add(ticketTwo);
-    }
+    @Autowired
+    private TicketRepository ticketRepository;
 
     public List<TicketInfoResponseDTO> getTickets() {
+        List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
+        for (Ticket ticket : ticketRepository.getTicketList()){
+            ticketInfoResponseDTOList.add(new TicketInfoResponseDTO(ticket.getTicketId(),
+                    ticket.getTicketSummary(),
+                    ticket.getTicketDescription(),
+                    ticket.getTicketStatus()
+            ));
+        }
         return ticketInfoResponseDTOList;
     }
 
     public TicketInfoResponseDTO getTicketById(String id) {
-        for (TicketInfoResponseDTO ticketInfoResponseDTO : ticketInfoResponseDTOList){
-          if(ticketInfoResponseDTO.ticketId().equals(id)){
-              return ticketInfoResponseDTO;
+        for (Ticket ticket : ticketRepository.getTicketList()){
+          if(ticket.getTicketId().equals(id)){
+              return new TicketInfoResponseDTO(ticket.getTicketId(),
+                      ticket.getTicketSummary(),
+                      ticket.getTicketDescription(),
+                      ticket.getTicketStatus()
+              );
           }
         }
         return null;
     }
 
     public void createTicket(TicketInfoRequestDTO ticketInfoRequestDTO) {
-        TicketInfoResponseDTO  ticketThree = new TicketInfoResponseDTO(ticketInfoRequestDTO.ticketId(),
+        ticketRepository.getTicketList().add(new Ticket(ticketInfoRequestDTO.ticketId(),
                 ticketInfoRequestDTO.ticketSummary(),
                 ticketInfoRequestDTO.ticketDescription(),
-                "NEW");
-        this.ticketInfoResponseDTOList.add(ticketThree);
+                "NEW"));
     }
 
     public void updateTicket(TicketInfoRequestDTO ticketInfoRequestDTO) {
         //TO-DO : Update this once use JPA
-        for (TicketInfoResponseDTO ticketInfoResponseDTO : ticketInfoResponseDTOList){
-            if(ticketInfoResponseDTO.ticketId().equals(ticketInfoRequestDTO.ticketId())){
-                deleteTicket(ticketInfoRequestDTO.ticketId());
-                createTicket(ticketInfoRequestDTO);
+        List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
+        for (Ticket ticket : ticketRepository.getTicketList()){
+            if(ticket.getTicketId().equals(ticketInfoRequestDTO.ticketId())){
+                ticket.setTicketId(ticketInfoRequestDTO.ticketId());
+                ticket.setTicketSummary(ticketInfoRequestDTO.ticketSummary());
+                ticket.setTicketDescription(ticketInfoRequestDTO.ticketDescription());
+                ticket.setTicketStatus(ticketInfoRequestDTO.ticketStatus());
             }
         }
     }
 
     public void deleteTicket(String ticketId) {
-        ticketInfoResponseDTOList.removeIf(ticketInfoResponseDTO -> ticketInfoResponseDTO.ticketId().equals(ticketId));
+        ticketRepository.getTicketList().removeIf(ticket -> ticket.getTicketId().equals(ticketId));
     }
 }
