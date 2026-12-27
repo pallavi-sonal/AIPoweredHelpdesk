@@ -3,6 +3,7 @@ package com.ticketing.service;
 import com.ticketing.dto.TicketInfoRequestDTO;
 import com.ticketing.dto.TicketInfoResponseDTO;
 import com.ticketing.entity.Ticket;
+import com.ticketing.exceptions.TicketNotFoundException;
 import com.ticketing.repository.TicketRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,8 +39,9 @@ public class TicketService {
               );
           }
         }
-        return null;
+        throw new TicketNotFoundException();
     }
+
 
     public void createTicket(TicketInfoRequestDTO ticketInfoRequestDTO) {
         ticketRepository.getTicketList().add(new Ticket(ticketInfoRequestDTO.ticketId(),
