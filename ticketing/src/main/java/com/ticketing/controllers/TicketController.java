@@ -3,6 +3,7 @@ package com.ticketing.controllers;
 import com.ticketing.dto.TicketInfoRequestDTO;
 import com.ticketing.dto.TicketInfoResponseDTO;
 import com.ticketing.exceptions.TicketNotFoundException;
+import com.ticketing.repository.TicketRepository;
 import com.ticketing.service.TicketService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,8 +18,12 @@ import java.util.List;
 @RequestMapping("/tickets")
 public class TicketController {
 
+    private final TicketService ticketService;
+
     @Autowired
-    private TicketService ticketService;
+    public TicketController(TicketService ticketService) {
+        this.ticketService = ticketService;
+    }
 
     @GetMapping
     public ResponseEntity<List<TicketInfoResponseDTO>> getTickets() {
@@ -26,17 +31,16 @@ public class TicketController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/id/{id}")
     public ResponseEntity<TicketInfoResponseDTO> getTicketById(@PathVariable String id) {
         TicketInfoResponseDTO responseDTO = ticketService.getTicketById(id);
         return new ResponseEntity<>(responseDTO, HttpStatus.OK);
     }
 
-    @ExceptionHandler(TicketNotFoundException.class)
-    public ResponseEntity<String> handleTicketNotFoundException(TicketNotFoundException e) {
-        String message = e.getMessage();
-        System.err.println(message);
-        return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<TicketInfoResponseDTO>> getTicketsByStatus(@PathVariable String status) {
+        List<TicketInfoResponseDTO> responseDTOList = ticketService.getTicketListByStatus(status.toUpperCase());
+        return new ResponseEntity<>(responseDTOList, HttpStatus.OK);
     }
 
     @PostMapping

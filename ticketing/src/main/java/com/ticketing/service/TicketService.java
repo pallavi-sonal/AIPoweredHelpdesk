@@ -14,8 +14,13 @@ import java.util.List;
 @Service
 public class TicketService {
 
+
+    private final TicketRepository ticketRepository;
+
     @Autowired
-    private TicketRepository ticketRepository;
+    public TicketService(TicketRepository ticketRepository) {
+        this.ticketRepository = ticketRepository;
+    }
 
     public List<TicketInfoResponseDTO> getTickets() {
         List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
@@ -64,6 +69,20 @@ public class TicketService {
     }
 
     public void deleteTicket(String ticketId) {
-        ticketRepository.getTicketList().removeIf(ticket -> ticket.getTicketId().equals(ticketId));
+        ticketRepository.getTicketList().removeIf(
+                ticket -> ticket.getTicketId().equals(ticketId));
+    }
+
+    public List<TicketInfoResponseDTO> getTicketListByStatus(String status) {
+        List<Ticket> ticketList = new ArrayList<>();
+        ticketList= ticketRepository.getTicketList().stream().filter(
+                ticket -> ticket.getTicketStatus().equals(status)
+        ).toList();
+        List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
+        ticketList.forEach(t -> ticketInfoResponseDTOList.add(
+                new TicketInfoResponseDTO(t.getTicketId(), t.getTicketSummary(),
+                        t.getTicketDescription(), t.getTicketStatus())
+        ));
+        return ticketInfoResponseDTOList;
     }
 }
