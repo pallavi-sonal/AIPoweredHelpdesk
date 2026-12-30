@@ -15,8 +15,6 @@ enum Status {
 }
 
 public record TicketInfoRequestDTO (
-        @Valid @NotNull
-        String ticketId,
 
         @NotBlank
         String ticketSummary,

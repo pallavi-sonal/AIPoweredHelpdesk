@@ -1,7 +1,7 @@
 package com.ticketing.dto;
 
 public record TicketInfoResponseDTO(
-    String ticketId,
+    Integer ticketId,
     String ticketSummary,
     String ticketDescription,
     String ticketStatus

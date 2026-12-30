@@ -32,7 +32,7 @@ public class TicketController {
     }
 
     @GetMapping("/id/{id}")
-    public ResponseEntity<TicketInfoResponseDTO> getTicketById(@PathVariable String id) {
+    public ResponseEntity<TicketInfoResponseDTO> getTicketById(@PathVariable Integer id) {
         TicketInfoResponseDTO responseDTO = ticketService.getTicketById(id);
         return new ResponseEntity<>(responseDTO, HttpStatus.OK);
     }
@@ -49,14 +49,15 @@ public class TicketController {
         return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
-    @PutMapping
-    public ResponseEntity<Void> updateTicket(@RequestBody TicketInfoRequestDTO ticketInfoRequestDTO){
-        ticketService.updateTicket(ticketInfoRequestDTO);
+    @PutMapping("/id/{id}")
+    public ResponseEntity<Void> updateTicket(@PathVariable Integer id,
+                                             @Validated @RequestBody TicketInfoRequestDTO ticketInfoRequestDTO){
+        ticketService.updateTicket(id, ticketInfoRequestDTO);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTicket(@PathVariable String id){
+    @DeleteMapping("/id/{id}")
+    public ResponseEntity<Void> deleteTicket(@PathVariable Integer id){
         ticketService.deleteTicket(id);
         return new ResponseEntity<>(HttpStatus.OK);
     }

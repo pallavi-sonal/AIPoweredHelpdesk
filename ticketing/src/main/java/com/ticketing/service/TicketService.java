@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TicketService {
@@ -24,7 +25,7 @@ public class TicketService {
 
     public List<TicketInfoResponseDTO> getTickets() {
         List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
-        for (Ticket ticket : ticketRepository.getTicketList()){
+        for (Ticket ticket : ticketRepository.findAll()) {
             ticketInfoResponseDTOList.add(new TicketInfoResponseDTO(ticket.getTicketId(),
                     ticket.getTicketSummary(),
                     ticket.getTicketDescription(),
@@ -34,55 +35,56 @@ public class TicketService {
         return ticketInfoResponseDTOList;
     }
 
-    public TicketInfoResponseDTO getTicketById(String id) {
-        for (Ticket ticket : ticketRepository.getTicketList()){
-          if(ticket.getTicketId().equals(id)){
-              return new TicketInfoResponseDTO(ticket.getTicketId(),
-                      ticket.getTicketSummary(),
-                      ticket.getTicketDescription(),
-                      ticket.getTicketStatus()
-              );
-          }
+    public TicketInfoResponseDTO getTicketById(Integer id) {
+        Optional<Ticket> optionalTicket = ticketRepository.findById(id);
+        if (optionalTicket.isPresent()) {
+            Ticket ticket = optionalTicket.get();
+            return new TicketInfoResponseDTO(
+                    ticket.getTicketId(),
+                    ticket.getTicketSummary(),
+                    ticket.getTicketDescription(),
+                    ticket.getTicketStatus()
+            );
+        }else
+            throw new TicketNotFoundException("Ticket with ID :" + id + " not found");
         }
-        throw new TicketNotFoundException();
-    }
-
 
     public void createTicket(TicketInfoRequestDTO ticketInfoRequestDTO) {
-        ticketRepository.getTicketList().add(new Ticket(ticketInfoRequestDTO.ticketId(),
-                ticketInfoRequestDTO.ticketSummary(),
-                ticketInfoRequestDTO.ticketDescription(),
-                "NEW"));
+        Ticket ticket = new Ticket();
+        ticket.setTicketSummary(ticketInfoRequestDTO.ticketSummary());
+        ticket.setTicketDescription(ticketInfoRequestDTO.ticketDescription());
+        ticket.setTicketStatus("NEW");
+        ticketRepository.save(ticket);
     }
 
-    public void updateTicket(TicketInfoRequestDTO ticketInfoRequestDTO) {
-        //TO-DO : Update this once use JPA
-        List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
-        for (Ticket ticket : ticketRepository.getTicketList()){
-            if(ticket.getTicketId().equals(ticketInfoRequestDTO.ticketId())){
-                ticket.setTicketId(ticketInfoRequestDTO.ticketId());
-                ticket.setTicketSummary(ticketInfoRequestDTO.ticketSummary());
-                ticket.setTicketDescription(ticketInfoRequestDTO.ticketDescription());
-                ticket.setTicketStatus(ticketInfoRequestDTO.ticketStatus());
-            }
-        }
+    public void updateTicket(Integer id, TicketInfoRequestDTO ticketInfoRequestDTO) {
+        Ticket ticket = ticketRepository
+                .findById(id)
+                .orElseThrow(() -> new TicketNotFoundException("Ticket with ID :" + id + " not found"));
+        ticket.setTicketSummary(ticketInfoRequestDTO.ticketSummary());
+        ticket.setTicketDescription(ticketInfoRequestDTO.ticketDescription());
+        ticket.setTicketStatus(ticketInfoRequestDTO.ticketStatus());
+        ticketRepository.save(ticket);
     }
 
-    public void deleteTicket(String ticketId) {
-        ticketRepository.getTicketList().removeIf(
-                ticket -> ticket.getTicketId().equals(ticketId));
+    public void deleteTicket(Integer ticketId) {
+        ticketRepository
+                .findById(ticketId).orElseThrow(() -> new TicketNotFoundException("Ticket with ID :" + ticketId + " not found"));
+        ticketRepository.deleteById(ticketId);
     }
 
     public List<TicketInfoResponseDTO> getTicketListByStatus(String status) {
-        List<Ticket> ticketList = new ArrayList<>();
-        ticketList= ticketRepository.getTicketList().stream().filter(
-                ticket -> ticket.getTicketStatus().equals(status)
-        ).toList();
+        List<Ticket> ticketList = ticketRepository
+                .findByTicketStatus(status).stream().toList();
         List<TicketInfoResponseDTO> ticketInfoResponseDTOList = new ArrayList<>();
-        ticketList.forEach(t -> ticketInfoResponseDTOList.add(
-                new TicketInfoResponseDTO(t.getTicketId(), t.getTicketSummary(),
-                        t.getTicketDescription(), t.getTicketStatus())
-        ));
+        for (Ticket ticket : ticketList) {
+            ticketInfoResponseDTOList.add(new TicketInfoResponseDTO(
+                    ticket.getTicketId(),
+                    ticket.getTicketSummary(),
+                    ticket.getTicketDescription(),
+                    ticket.getTicketStatus()
+            ));
+        }
         return ticketInfoResponseDTOList;
     }
 }

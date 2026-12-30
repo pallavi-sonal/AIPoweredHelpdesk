@@ -1,19 +1,23 @@
 package com.ticketing.entity;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+
+@Entity
+@Table(name="TICKET")
 public class Ticket {
-    private String ticketId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer ticketId;
+
     private String ticketSummary;
     private String ticketDescription;
     private String ticketStatus;
 
-    public Ticket(String ticketId, String ticketSummary, String ticketDescription, String ticketStatus) {
-        this.ticketId = ticketId;
-        this.ticketSummary = ticketSummary;
-        this.ticketDescription = ticketDescription;
-        this.ticketStatus = ticketStatus;
-    }
-
-    public String getTicketId() {
+    public Integer getTicketId() {
         return ticketId;
     }
 
@@ -25,7 +29,7 @@ public class Ticket {
         return ticketDescription;
     }
 
-    public void setTicketId(String ticketId) {
+    public void setTicketId(Integer ticketId) {
         this.ticketId = ticketId;
     }
 
